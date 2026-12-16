@@ -1,4 +1,4 @@
-const CACHE_NAME = "ian-cutis-cache-v1";
+const CACHE_NAME = "ian-cutis-cache-v2";
 const ASSETS = [
   "./",
   "./index.html",

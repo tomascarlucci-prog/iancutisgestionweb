@@ -28,12 +28,12 @@
         <img src="icon.png" alt="Logo Ian Cutis" class="shop-logo" onerror="this.style.display='none'" />
         <div>
           <h1>IAN CUTIS</h1>
-          <p class="subtitle">Control de Caja y Servicios</p>
+          <p class="subtitle">Control de Caja y Agenda de Turnos</p>
         </div>
       </div>
     </section>
 
-    <!-- Selector de Fecha / Calendario -->
+    <!-- Selector de Fecha / Calendario compartido -->
     <section class="card date-card">
       <div class="date-controls">
         <button id="btnPrevDay" class="btn-nav" type="button" title="Día anterior">◀</button>
@@ -49,85 +49,145 @@
       </div>
     </section>
 
-    <!-- Resumen del Día -->
-    <section class="summary-grid">
-      <div class="summary-box total-day">
-        <span class="box-label">TOTAL DEL DÍA</span>
-        <strong id="dayTotal" class="box-amount">$0</strong>
-        <small id="dayCount">0 servicios</small>
-      </div>
-      <div class="summary-box cash-box">
-        <span class="box-label">💵 EFECTIVO (DÍA)</span>
-        <strong id="dayCash" class="box-amount">$0</strong>
-      </div>
-      <div class="summary-box transfer-box">
-        <span class="box-label">📲 TRANSFERENCIA (DÍA)</span>
-        <strong id="dayTransfer" class="box-amount">$0</strong>
-      </div>
-    </section>
+    <!-- Navegación entre Caja y Turnos -->
+    <nav class="tabs-bar" aria-label="Secciones principales">
+      <button id="tabCaja" class="tab-btn active" type="button">💰 Caja</button>
+      <button id="tabTurnos" class="tab-btn" type="button">
+        📅 Turnos <span id="tabTurnosBadge" class="tab-badge">0</span>
+      </button>
+    </nav>
 
-    <!-- Resumen Total del Mes -->
-    <section class="card month-card">
-      <div class="month-header">
-        <div>
-          <span class="month-label">TOTAL ACUMULADO DEL MES</span>
-          <h2 id="monthNameTitle">Mes Actual</h2>
+    <!-- ==================== SECCIÓN 1: CAJA ==================== -->
+    <div id="viewCaja" class="tab-view">
+      <!-- Resumen del Día -->
+      <section class="summary-grid">
+        <div class="summary-box total-day">
+          <span class="box-label">TOTAL DEL DÍA</span>
+          <strong id="dayTotal" class="box-amount">$0</strong>
+          <small id="dayCount">0 servicios</small>
         </div>
-        <strong id="monthTotal" class="month-amount">$0</strong>
-      </div>
-      <div class="month-breakdown">
-        <span>💵 Efectivo mes: <b id="monthCash">$0</b></span>
-        <span>📲 Transf. mes: <b id="monthTransfer">$0</b></span>
-        <span>✨ Servicios mes: <b id="monthCount">0</b></span>
-      </div>
-    </section>
+        <div class="summary-box cash-box">
+          <span class="box-label">💵 EFECTIVO (DÍA)</span>
+          <strong id="dayCash" class="box-amount">$0</strong>
+        </div>
+        <div class="summary-box transfer-box">
+          <span class="box-label">📲 TRANSFERENCIA (DÍA)</span>
+          <strong id="dayTransfer" class="box-amount">$0</strong>
+        </div>
+      </section>
 
-    <!-- Formulario para cargar un ingreso -->
-    <section class="card form-card">
-      <h3>Registrar Cobro</h3>
-      <form id="paymentForm">
-        <div class="form-row">
-          <div class="input-group">
-            <label for="amountInput">Monto ($)</label>
-            <input type="number" id="amountInput" inputmode="numeric" placeholder="Ej: 15000" min="1" step="any" required />
+      <!-- Resumen Total del Mes -->
+      <section class="card month-card">
+        <div class="month-header">
+          <div>
+            <span class="month-label">TOTAL ACUMULADO DEL MES</span>
+            <h2 id="monthNameTitle">Mes Actual</h2>
           </div>
-          <div class="input-group">
-            <label for="noteInput">Servicio (opcional)</label>
-            <input type="text" id="noteInput" placeholder="Ej: Limpieza / Cejas" maxlength="45" />
+          <strong id="monthTotal" class="month-amount">$0</strong>
+        </div>
+        <div class="month-breakdown">
+          <span>💵 Efectivo mes: <b id="monthCash">$0</b></span>
+          <span>📲 Transf. mes: <b id="monthTransfer">$0</b></span>
+          <span>✨ Servicios mes: <b id="monthCount">0</b></span>
+        </div>
+      </section>
+
+      <!-- Formulario para cargar un ingreso -->
+      <section class="card form-card" id="cajaFormCard">
+        <h3>Registrar Cobro</h3>
+        <form id="paymentForm">
+          <div class="form-row">
+            <div class="input-group">
+              <label for="amountInput">Monto ($)</label>
+              <input type="number" id="amountInput" inputmode="numeric" placeholder="Ej: 15000" min="1" step="any" required />
+            </div>
+            <div class="input-group">
+              <label for="noteInput">Servicio / Cliente (opcional)</label>
+              <input type="text" id="noteInput" placeholder="Ej: Limpieza - Laura" maxlength="55" />
+            </div>
           </div>
+
+          <label class="method-title">Método de pago:</label>
+          <div class="method-selector">
+            <label class="method-option">
+              <input type="radio" name="paymentMethod" value="efectivo" checked />
+              <span class="method-btn cash-opt">💵 Efectivo</span>
+            </label>
+            <label class="method-option">
+              <input type="radio" name="paymentMethod" value="transferencia" />
+              <span class="method-btn transfer-opt">📲 Transferencia</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-submit">+ Cargar Ingreso</button>
+        </form>
+      </section>
+
+      <!-- Listado de movimientos del día -->
+      <section class="card list-card">
+        <div class="list-header">
+          <h3>Movimientos del Día</h3>
+          <span id="listBadge" class="badge">0 registros</span>
         </div>
+        <ul id="transactionsList" class="transactions-list"></ul>
+      </section>
+    </div>
 
-        <label class="method-title">Método de pago:</label>
-        <div class="method-selector">
-          <label class="method-option">
-            <input type="radio" name="paymentMethod" value="efectivo" checked />
-            <span class="method-btn cash-opt">💵 Efectivo</span>
-          </label>
-          <label class="method-option">
-            <input type="radio" name="paymentMethod" value="transferencia" />
-            <span class="method-btn transfer-opt">📲 Transferencia</span>
-          </label>
+    <!-- ==================== SECCIÓN 2: TURNOS ==================== -->
+    <div id="viewTurnos" class="tab-view hidden">
+      <!-- Formulario para agendar turno -->
+      <section class="card form-card">
+        <h3>Agendar Turno</h3>
+        <form id="appointmentForm">
+          <div class="form-row-turnos">
+            <div class="input-group">
+              <label for="apptTimeInput">Hora del turno</label>
+              <input type="time" id="apptTimeInput" value="10:00" required />
+            </div>
+            <div class="input-group">
+              <label for="apptClientInput">Nombre del cliente</label>
+              <input type="text" id="apptClientInput" placeholder="Ej: Camila" maxlength="40" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-group">
+              <label for="apptPriceInput">Valor estimado ($)</label>
+              <input type="number" id="apptPriceInput" inputmode="numeric" placeholder="Opcional" min="0" step="any" />
+            </div>
+            <div class="input-group">
+              <label for="apptServiceInput">Servicio (opcional)</label>
+              <input type="text" id="apptServiceInput" placeholder="Ej: Limpieza / Cejas" maxlength="50" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">+ Guardar Turno en Agenda</button>
+        </form>
+      </section>
+
+      <!-- Agenda del día seleccionado -->
+      <section class="card list-card">
+        <div class="list-header">
+          <h3>Agenda del Día</h3>
+          <span id="apptDayBadge" class="badge">0 turnos</span>
         </div>
+        <ul id="appointmentsList" class="transactions-list"></ul>
+      </section>
 
-        <button type="submit" class="btn-submit">+ Cargar Ingreso</button>
-      </form>
-    </section>
+      <!-- Próximos turnos agendados -->
+      <section class="card list-card">
+        <div class="list-header">
+          <h3>Próximos Turnos Agendados</h3>
+          <span id="upcomingBadge" class="badge">0 próximos</span>
+        </div>
+        <ul id="upcomingList" class="transactions-list"></ul>
+      </section>
+    </div>
 
-    <!-- Listado de movimientos del día -->
-    <section class="card list-card">
-      <div class="list-header">
-        <h3>Movimientos del Día</h3>
-        <span id="listBadge" class="badge">0 registros</span>
-      </div>
-      <ul id="transactionsList" class="transactions-list">
-        <!-- Se llena automáticamente con JS -->
-      </ul>
-    </section>
-
-    <!-- Respaldo de seguridad (Exportar / Importar JSON) -->
+    <!-- Respaldo de seguridad unificado (Caja + Turnos) -->
     <section class="card backup-card">
       <h4>Copia de Seguridad (Celular)</h4>
-      <p>Los datos se guardan en este teléfono. Descargá un respaldo cada tanto o antes de cambiar de celular.</p>
+      <p>Guarda tanto los movimientos de caja como el historial de turnos en un archivo para no perder nada si cambiás de teléfono.</p>
       <div class="backup-buttons">
         <button id="btnExport" type="button" class="btn-secondary">⬇️ Guardar Respaldo</button>
         <label for="importFile" class="btn-secondary file-label">⬆️ Restaurar Respaldo</label>
@@ -139,6 +199,35 @@
   <footer class="footer">
     Desarrollado por <strong>Nano System</strong> • Almacenamiento Local Offline
   </footer>
+
+  <!-- Modal rápido para cobrar un turno -->
+  <div id="collectModal" class="ios-modal hidden">
+    <div class="ios-modal-content">
+      <div class="ios-modal-header">
+        <h3>💰 Cobrar Turno</h3>
+        <button id="btnCloseCollectModal" type="button" class="btn-close-modal">✕</button>
+      </div>
+      <p id="collectSummaryText" class="collect-summary"></p>
+      <form id="collectForm">
+        <div class="input-group" style="margin-bottom: 12px;">
+          <label for="collectAmountInput">Monto cobrado ($)</label>
+          <input type="number" id="collectAmountInput" inputmode="numeric" min="1" step="any" required />
+        </div>
+        <label class="method-title">Método de pago:</label>
+        <div class="method-selector">
+          <label class="method-option">
+            <input type="radio" name="collectMethod" value="efectivo" checked />
+            <span class="method-btn cash-opt">💵 Efectivo</span>
+          </label>
+          <label class="method-option">
+            <input type="radio" name="collectMethod" value="transferencia" />
+            <span class="method-btn transfer-opt">📲 Transferencia</span>
+          </label>
+        </div>
+        <button type="submit" class="btn-submit">Confirmar y Pasar a Caja</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Cartel de instalación para iPhone (Safari) -->
   <div id="iosModal" class="ios-modal hidden">

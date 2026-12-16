@@ -11,6 +11,7 @@
   --accent-pink: #ec4899;
   --cash-green: #10b981;
   --transfer-blue: #38bdf8;
+  --warning-amber: #f59e0b;
   --danger: #ef4444;
 }
 
@@ -74,6 +75,12 @@ body {
   max-width: 540px;
   margin: 0 auto;
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tab-view {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -154,7 +161,8 @@ body {
   margin-bottom: 4px;
 }
 
-input[type="date"] {
+input[type="date"],
+input[type="time"] {
   background: var(--bg-input);
   color: #ffffff;
   border: 1px solid var(--nano-violet);
@@ -191,6 +199,47 @@ input[type="date"] {
   font-size: 0.85rem;
   color: var(--text-muted);
   text-transform: capitalize;
+}
+
+/* Barra de Pestañas Caja / Turnos */
+.tabs-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--bg-card);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+
+.tab-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 10px;
+  padding: 11px 10px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.tab-btn.active {
+  background: linear-gradient(90deg, var(--nano-violet), var(--accent-pink));
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(236, 72, 153, 0.25);
+}
+
+.tab-badge {
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.76rem;
 }
 
 /* Totales del Día */
@@ -306,6 +355,13 @@ input[type="date"] {
   margin-bottom: 12px;
 }
 
+.form-row-turnos {
+  display: grid;
+  grid-template-columns: 0.85fr 1.35fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
 .input-group {
   display: flex;
   flex-direction: column;
@@ -332,7 +388,8 @@ input[type="text"] {
 }
 
 input[type="number"]:focus,
-input[type="text"]:focus {
+input[type="text"]:focus,
+input[type="time"]:focus {
   outline: none;
   border-color: var(--accent-pink);
 }
@@ -390,7 +447,7 @@ input[type="text"]:focus {
   transform: scale(0.98);
 }
 
-/* Lista de Movimientos */
+/* Lista de Movimientos y Turnos */
 .list-header {
   display: flex;
   justify-content: space-between;
@@ -431,10 +488,12 @@ input[type="text"]:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   border-left: 4px solid var(--border);
 }
 
-.tx-item.efectivo {
+.tx-item.efectivo,
+.tx-item.cobrado {
   border-left-color: var(--cash-green);
 }
 
@@ -442,16 +501,27 @@ input[type="text"]:focus {
   border-left-color: var(--transfer-blue);
 }
 
+.tx-item.pendiente {
+  border-left-color: var(--accent-pink);
+}
+
+.tx-item.cancelado {
+  border-left-color: var(--danger);
+  opacity: 0.65;
+}
+
 .tx-info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .tx-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tx-time {
@@ -463,8 +533,14 @@ input[type="text"]:focus {
   color: #e5e7eb;
 }
 
+.tx-client {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: #ffffff;
+}
+
 .tx-method-tag {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
 }
 
@@ -476,30 +552,79 @@ input[type="text"]:focus {
   color: var(--transfer-blue);
 }
 
+.status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.status-pill.pendiente {
+  background: rgba(236, 72, 153, 0.16);
+  color: #f472b6;
+}
+
+.status-pill.cobrado {
+  background: rgba(16, 185, 129, 0.18);
+  color: var(--cash-green);
+}
+
+.status-pill.cancelado {
+  background: rgba(239, 68, 68, 0.18);
+  color: var(--danger);
+}
+
 .tx-note {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
 }
 
 .tx-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .tx-amount {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 800;
+}
+
+.btn-collect {
+  background: rgba(16, 185, 129, 0.18);
+  color: var(--cash-green);
+  border: 1px solid var(--cash-green);
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-cancel-appt {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--warning-amber);
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .btn-delete {
   background: rgba(239, 68, 68, 0.15);
   color: var(--danger);
   border: none;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.upcoming-item {
   cursor: pointer;
 }
 
@@ -540,7 +665,7 @@ input[type="text"]:focus {
   margin-top: 20px;
 }
 
-/* Ventana de instrucciones para iPhone */
+/* Ventanas Modales (Cobro e iPhone) */
 .ios-modal {
   position: fixed;
   inset: 0;
@@ -590,6 +715,14 @@ input[type="text"]:focus {
   color: var(--text-muted);
   margin-bottom: 12px;
   line-height: 1.4;
+}
+
+.collect-summary {
+  background: var(--bg-input);
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #ffffff !important;
+  border-left: 3px solid var(--accent-pink);
 }
 
 .ios-steps {
